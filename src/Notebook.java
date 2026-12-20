@@ -1,5 +1,6 @@
 import java.io.IOException;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Scanner;
 
 public class Notebook {
@@ -16,6 +17,15 @@ public class Notebook {
             switch (line.trim()) {
                 case "1":
                     addNote();
+                    break;
+                case "2":
+                    removeNote();
+                    break;
+                case "3":
+                    showNote();
+                    break;
+                case "4":
+                    exportNote();
                     break;
                 case "5":
                     return;
@@ -80,6 +90,74 @@ public class Notebook {
             System.out.println(e.getMessage());
         } catch (IOException e) {
             System.out.println("could not save the note: " + e.getMessage());
+        }
+    }
+
+    private void removeNote() {
+        int index = chooseNote("choose one of the notes to remove or enter '0' to back to main menu:");
+        if (index < 0) {
+            return;
+        }
+        try {
+            storage.remove(index);
+            System.out.println("the note has been removed successfully!");
+        } catch (IOException e) {
+            System.out.println("could not remove the note: " + e.getMessage());
+        }
+    }
+
+    private void showNote() {
+        int index = chooseNote("choose a note to show or enter '0' to back to main menu:");
+        if (index < 0) {
+            return;
+        }
+        Note note = storage.getNotes().get(index);
+        System.out.println("----        " + note.getTitle() + "     ----");
+        System.out.println();
+        System.out.println(note.getContent());
+    }
+
+    private void exportNote() {
+        int index = chooseNote("choose a note to export or enter '0' to back to main menu:");
+        if (index < 0) {
+            return;
+        }
+        try {
+            storage.export(storage.getNotes().get(index));
+            System.out.println("the note has been exported successfully!");
+            System.out.println("you can find It on \"export\" directory.");
+        } catch (IOException e) {
+            System.out.println("could not export the note: " + e.getMessage());
+        }
+    }
+
+    private int chooseNote(String message) {
+        List<Note> notes = storage.getNotes();
+        if (notes.isEmpty()) {
+            System.out.println("there is no note yet.");
+            return -1;
+        }
+        while (true) {
+            System.out.println(message);
+            for (int i = 0; i < notes.size(); i++) {
+                System.out.printf("%d- %-15s %s%n", i + 1, notes.get(i).getTitle(), notes.get(i).getDate());
+            }
+            String line = readLine();
+            if (line == null) {
+                return -1;
+            }
+            try {
+                int choice = Integer.parseInt(line.trim());
+                if (choice == 0) {
+                    return -1;
+                }
+                if (choice >= 1 && choice <= notes.size()) {
+                    return choice - 1;
+                }
+                System.out.println("there is no note with this number.");
+            } catch (NumberFormatException e) {
+                System.out.println("please enter a number.");
+            }
         }
     }
 }
