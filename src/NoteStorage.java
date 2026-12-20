@@ -1,6 +1,7 @@
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -9,6 +10,7 @@ import java.util.List;
 
 public class NoteStorage {
     private static final String DATA_FILE = "notes.bin";
+    private static final String EXPORT_DIR = "export";
 
     private List<Note> notes;
 
@@ -47,5 +49,29 @@ public class NoteStorage {
             }
         }
         return false;
+    }
+
+    public void add(Note note) throws DuplicateTitleException, IOException {
+        if (hasTitle(note.getTitle())) {
+            throw new DuplicateTitleException("a note with this title already exists");
+        }
+        notes.add(note);
+        save();
+    }
+
+    public void remove(int index) throws IOException {
+        notes.remove(index);
+        save();
+    }
+
+    public void export(Note note) throws IOException {
+        File dir = new File(EXPORT_DIR);
+        if (!dir.exists() && !dir.mkdirs()) {
+            throw new IOException("could not create export directory");
+        }
+        String fileName = note.getTitle().replaceAll("[\\\\/:*?\"<>|]", "_") + ".txt";
+        try (FileWriter writer = new FileWriter(new File(dir, fileName))) {
+            writer.write(note.getContent());
+        }
     }
 }
